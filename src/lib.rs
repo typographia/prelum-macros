@@ -56,8 +56,8 @@ macro_rules! named_enum {
             /// Every variant, in the order the table lists them.
             pub const ALL: &'static [Self] = &[$(Self::$variant),*];
 
-            /// The name the variant is bound to, which is also the name TeX
-            /// prints for it (`print_cmd_chr`).
+            /// The name the variant is bound to: the one the eqtb knows it
+            /// by, and the one TeX prints when it shows the meaning.
             #[must_use]
             pub const fn name(self) -> &'static [u8] {
                 match self {
