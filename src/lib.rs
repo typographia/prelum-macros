@@ -133,5 +133,8 @@ macro_rules! __personality_mask {
     (luatex) => {
         PrimitiveMask::LUATEX
     };
+    (xetex, luatex) => {
+        PrimitiveMask::XETEX.or(PrimitiveMask::LUATEX)
+    };
 }
 
