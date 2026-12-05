@@ -35,6 +35,50 @@
 /// ```
 #[macro_export]
 macro_rules! named_enum {
+    // The same table, with a personality mask per entry: `[pdftex]`,
+    // `[xetex]` or `[luatex]` after the name marks a name only that engine
+    // binds (docs/08 F1).  An entry with no bracket belongs to every
+    // personality.  The mask is written from the same list as `ALL` and
+    // `name()`, so the three cannot drift.
+    (
+        $(#[$meta:meta])*
+        @mask
+        $vis:vis enum $name:ident {
+            $(
+                $(#[$variant_meta:meta])*
+                $variant:ident => $text:literal $( [$($flag:ident),+] )?,
+            )*
+        }
+    ) => {
+        $(#[$meta])*
+        $vis enum $name {
+            $(
+                $(#[$variant_meta])*
+                $variant,
+            )*
+        }
+
+        impl $name {
+            /// Every variant, in the order the table lists them.
+            pub const ALL: &'static [Self] = &[$(Self::$variant),*];
+
+            /// The name the variant is bound to.
+            #[must_use]
+            pub const fn name(self) -> &'static [u8] {
+                match self {
+                    $(Self::$variant => $text,)*
+                }
+            }
+
+            /// Which personalities bind this name.
+            #[must_use]
+            pub const fn mask(self) -> PrimitiveMask {
+                match self {
+                    $(Self::$variant => $crate::__personality_mask!($($($flag),+)?),)*
+                }
+            }
+        }
+    };
     (
         $(#[$meta:meta])*
         $vis:vis enum $name:ident {
@@ -67,3 +111,27 @@ macro_rules! named_enum {
         }
     };
 }
+
+/// The mask bits one flag list names, for [`named_enum!`]'s `@mask` arm.
+///
+/// The flags are the identifiers `pdftex`, `xetex` and `luatex`; the
+/// constants they name live in the crate that owns the table
+/// (`PrimitiveMask::PDFTEX` and friends), so this macro spells them and the
+/// compiler checks the call site.
+#[macro_export]
+#[doc(hidden)]
+macro_rules! __personality_mask {
+    () => {
+        PrimitiveMask::ALL
+    };
+    (pdftex) => {
+        PrimitiveMask::PDFTEX
+    };
+    (xetex) => {
+        PrimitiveMask::XETEX
+    };
+    (luatex) => {
+        PrimitiveMask::LUATEX
+    };
+}
+
