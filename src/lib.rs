@@ -136,5 +136,16 @@ macro_rules! __personality_mask {
     (xetex, luatex) => {
         PrimitiveMask::XETEX.or(PrimitiveMask::LUATEX)
     };
+    (pdftex, xetex) => {
+        PrimitiveMask::PDFTEX.or(PrimitiveMask::XETEX)
+    };
+    (pdftex, luatex) => {
+        PrimitiveMask::PDFTEX.or(PrimitiveMask::LUATEX)
+    };
+    (pdftex, xetex, luatex) => {
+        PrimitiveMask::PDFTEX
+            .or(PrimitiveMask::XETEX)
+            .or(PrimitiveMask::LUATEX)
+    };
 }
 
